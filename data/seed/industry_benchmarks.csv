@@ -1,0 +1,21 @@
+kpi_name,kpi_value,unit,department,pillar,industry,region,year,quarter,company_size,description,is_higher_better
+Deployment Frequency,12,per week,Engineering,Speed,Technology,North America,2024,,Startup (1-50),DORA metric for elite performers,true
+Deployment Frequency,4,per week,Engineering,Speed,Technology,North America,2024,,Mid-Market (201-1000),DORA metric for high performers,true
+Deployment Frequency,1,per week,Engineering,Speed,Technology,North America,2024,,Enterprise (1000+),DORA metric for enterprise,true
+Lead Time for Changes,2,hours,Engineering,Speed,Technology,North America,2024,,Startup (1-50),Time from commit to production,false
+Lead Time for Changes,24,hours,Engineering,Speed,Technology,North America,2024,,Enterprise (1000+),Time from commit to production,false
+Change Failure Rate,5,%,Engineering,Quality,Technology,Global,2024,,Startup (1-50),Percentage of deployments causing failure,false
+Change Failure Rate,10,%,Engineering,Quality,Technology,Global,2024,,Enterprise (1000+),Percentage of deployments causing failure,false
+Test Coverage,80,%,Engineering,Quality,Technology,Global,2024,,Enterprise (1000+),Automated test coverage,true
+NPS Score,50,score,Product,Quality,Technology,North America,2024,,Mid-Market (201-1000),Net Promoter Score,true
+Customer Acquisition Cost (CAC),800,USD,Sales,Efficiency,Technology,North America,2024,,Startup (1-50),Cost to acquire one customer,false
+Win Rate,28,%,Sales,Quality,Technology,North America,2024,,Mid-Market (201-1000),Percentage of deals won,true
+Revenue per Employee,280000,USD,Finance,Efficiency,Technology,North America,2024,,Mid-Market (201-1000),Annual revenue per FTE,true
+Gross Margin,75,%,Finance,Business Impact,Technology,Global,2024,,Mid-Market (201-1000),SaaS gross margin benchmark,true
+Employee Turnover Rate,13,%,HR,Quality,Technology,North America,2024,,Mid-Market (201-1000),Annual voluntary turnover,false
+Time to Hire,38,days,HR,Speed,Technology,North America,2024,,Mid-Market (201-1000),Average days to fill position,false
+First Response Time,90,minutes,Customer Support,Speed,Technology,Global,2024,,Mid-Market (201-1000),Average first response time,false
+Customer Satisfaction (CSAT),87,%,Customer Support,Quality,Technology,Global,2024,,Mid-Market (201-1000),Customer satisfaction score,true
+Compliance Rate,97,%,Legal,Quality,Finance & Banking,Global,2024,,Enterprise (1000+),Regulatory compliance rate,true
+Process Automation Rate,55,%,Operations,Efficiency,Technology,Global,2024,,Mid-Market (201-1000),Percentage of processes automated,true
+Conversion Rate,3.2,%,Marketing,Business Impact,Technology,Global,2024,,Mid-Market (201-1000),Website visitor to lead conversion,true

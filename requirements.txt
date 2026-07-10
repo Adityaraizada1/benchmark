@@ -1,0 +1,30 @@
+# Core
+pymongo>=4.0,<5.0
+pandas>=2.0,<3.0
+numpy>=1.24,<3.0
+python-dotenv>=1.0,<2.0
+
+# Data Collection
+requests>=2.31,<3.0
+wbgapi>=1.0,<2.0
+tenacity>=8.2,<10.0
+
+# Scheduling
+apscheduler>=3.10,<4.0
+
+# Dashboard
+streamlit>=1.30,<2.0
+plotly>=5.18,<6.0
+
+# AI / Offline
+ollama>=0.1,<1.0
+
+# API (optional)
+fastapi>=0.109,<1.0
+uvicorn>=0.27,<1.0
+
+# Testing
+pytest>=8.0,<9.0
+pytest-cov>=4.1,<6.0
+mongomock>=4.0,<5.0
+

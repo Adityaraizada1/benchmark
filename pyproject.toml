@@ -1,0 +1,14 @@
+[project]
+name = "benchmark-intelligence"
+version = "1.0.0"
+description = "Internal Benchmark Intelligence System for cross-department KPI analysis"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-v --tb=short"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
