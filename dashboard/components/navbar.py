@@ -48,7 +48,7 @@ def render_top_navbar():
     # Render buttons and map to st.switch_page
     with cols[1]:
         if st.button("🏠 Home", key="nav_home", use_container_width=True):
-            st.switch_page("app.py")
+            st.switch_page("streamlit_app.py")
 
     with cols[2]:
         if st.button("🔍 Search", key="nav_search", use_container_width=True):
