@@ -138,6 +138,18 @@ st.markdown("---")
 st.markdown("### 💾 Database Info")
 
 from config.settings import MONGO_URI, MONGO_DB
-db_display = f"MongoDB: {MONGO_URI} (Database: {MONGO_DB})"
+import re
+
+def mask_mongo_uri(uri: str) -> str:
+    if not uri:
+        return "Not Configured"
+    match = re.match(r"(mongodb(?:\+srv)?://)([^:]+):([^@]+)@(.+)", uri)
+    if match:
+        scheme, user, password, rest = match.groups()
+        return f"{scheme}{user}:******@{rest}"
+    return uri
+
+masked_uri = mask_mongo_uri(MONGO_URI)
+db_display = f"MongoDB: {masked_uri} (Database: {MONGO_DB})"
 st.code(db_display, language="text")
 
