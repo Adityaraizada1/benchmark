@@ -22,18 +22,32 @@ SEED_DIR = DATA_DIR / "seed"
 CACHE_DIR.mkdir(parents=True, exist_ok=True)
 SEED_DIR.mkdir(parents=True, exist_ok=True)
 
+# Try loading from streamlit secrets if available
+import streamlit as st
+
+def get_secret_or_env(key, default=""):
+    try:
+        # Check streamlit secrets
+        if key in st.secrets:
+            return st.secrets[key]
+    except Exception:
+        pass
+    # Fallback to os.environ
+    return os.getenv(key, default)
+
 # ──────────────────────────────────────────────
 # Database (MongoDB)
 # ──────────────────────────────────────────────
-MONGO_URI = os.getenv("MONGO_URI", "mongodb://localhost:27017/")
-MONGO_DB = os.getenv("MONGO_DB", "benchmark_intel")
+MONGO_URI = get_secret_or_env("MONGO_URI", "mongodb://localhost:27017/")
+MONGO_DB = get_secret_or_env("MONGO_DB", "benchmark_intel")
 
 # ──────────────────────────────────────────────
 # API Keys & Local AI Settings
 # ──────────────────────────────────────────────
-GITHUB_TOKEN = os.getenv("GITHUB_TOKEN", "")
-OLLAMA_HOST = os.getenv("OLLAMA_HOST", "http://localhost:11434")
-OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.2")
+GITHUB_TOKEN = get_secret_or_env("GITHUB_TOKEN", "")
+OLLAMA_HOST = get_secret_or_env("OLLAMA_HOST", "http://localhost:11434")
+OLLAMA_MODEL = get_secret_or_env("OLLAMA_MODEL", "llama3.2")
+
 
 
 # ──────────────────────────────────────────────
