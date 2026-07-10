@@ -1,26 +1,46 @@
 # 📊 Benchmark Intelligence System
 
-A modular, Python-based internal tool that collects benchmark data from public sources, normalizes KPIs into a 0–100 scoring system across five performance pillars, and presents insights via a premium Streamlit dashboard with AI-powered summaries.
+A modular, Python-based internal research tool that collects benchmark data from trusted public sources, processes and normalizes it into a local database, and displays interactive statistics via a premium custom-styled Streamlit dashboard with offline local AI capability.
 
 ---
 
-## ✨ Features
+## ⚡ Key Architectural Upgrades
 
-- **Multi-Source Data Collection** — World Bank, OECD, GitHub, Stack Overflow, and curated seed data
-- **5-Pillar Scoring** — Speed · Quality · Efficiency · Business Impact · Collaboration
-- **9 Department Coverage** — Engineering, Product, Sales, Marketing, Operations, Finance, HR, Legal, Customer Support
-- **0–100 Normalization** — Min-max scaling with configurable bounds and directionality
-- **Historical Tracking** — Append-only snapshots for trend analysis and YoY comparisons
-- **AI Insights** — Google Gemini-powered summaries and gap analysis (with structured fallback)
-- **Premium Dashboard** — Dark-themed Streamlit UI with Plotly charts, radar comparisons, and export
-- **Automated Refresh** — APScheduler with daily/weekly collection jobs
-- **Deduplication** — SHA256-based collection keys prevent duplicate records
+1. **MongoDB Document Storage**
+   - Swapped out SQLite/SQLAlchemy for **MongoDB** (supporting both local instances and remote MongoDB Atlas clusters).
+   - Dynamic, semi-structured document model allows flexible benchmark dimensions across various business departments.
+   - Compound index constraints ensure full data integrity and zero duplication.
+
+2. **Offline local Insight Engine & Ollama**
+   - Zero external LLM API dependencies (no paid keys for OpenAI, Gemini, etc.).
+   - Built a local **Insight Engine** executing mathematical Z-Score and IQR anomalies, percentile calculations, and median comparisons.
+   - Local offline LLM integration via **Ollama** (`llama3.2`) for natural language summaries, with an automatic template-rendered fallback if the local Ollama server is offline.
+
+3. **Premium Custom UI Navigation**
+   - Replaced native Streamlit sidebars with a sleek top horizontal **Navigation Bar** using `st.switch_page`.
+   - Sidebar filters have been moved into a clean, collapsible **collapsible filters expander** (`🎯 Filter Dataset`) at the top of active pages, maximizing canvas space.
 
 ---
 
-## 🚀 Quick Start
+## 🏗️ System Architecture
 
-### 1. Clone & Setup
+```mermaid
+graph TD
+    A[Public Sources: WB, OECD, Stack Overflow, GitHub] -->|BaseCollector| B[(MongoDB: raw_benchmarks)]
+    B -->|Cleaner & Deduplicator| C[(MongoDB: benchmarks)]
+    C -->|Normalizer Scoring| C
+    C -->|Trend Analyzer Snapshot| D[(MongoDB: historical_data)]
+    C -->|Insight Engine| E[AI Insights Panel]
+    D -->|Trend Analyzer Snapshot| E
+    O[Local Ollama Server] -.->|Offline Enrichment| E
+    E -->|Custom Top Navbar UI| F[Streamlit Dashboard Interface]
+```
+
+---
+
+## 🚀 Getting Started
+
+### 1. Clone & Setup Environment
 
 ```bash
 cd benchmarks
@@ -29,143 +49,104 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 2. Configure Environment
+### 2. Configure Environment variables
+
+Create a `.env` file from the example:
 
 ```bash
 cp .env.example .env
-# Edit .env with your API keys (optional):
-#   GEMINI_API_KEY=your-key    ← for AI insights
-#   GITHUB_TOKEN=your-token    ← for higher API rate limits
 ```
 
-### 3. Initialize Database & Load Data
+Define connection strings and options in `.env`:
 
-```bash
-# Create tables + load seed data (500+ benchmarks)
-python scripts/init_db.py --seed
-```
+```env
+# Database (MongoDB connection details)
+MONGO_URI=mongodb://localhost:27017/
+MONGO_DB=benchmark_intel
 
-### 4. Run Full Pipeline (Optional)
+# GitHub API (optional — increases rate limit from 60 to 5000 req/hr)
+GITHUB_TOKEN=your_token_here
 
-```bash
-# Collect from all sources, clean, normalize, and snapshot
-python scripts/run_pipeline.py
+# Offline local AI (optional — Ollama local host URL and model)
+OLLAMA_HOST=http://localhost:11434
+OLLAMA_MODEL=llama3.2
 
-# Or run specific sources only
-python scripts/run_pipeline.py --sources seed github
-```
-
-### 5. Launch Dashboard
-
-```bash
-streamlit run dashboard/app.py
-```
-
-Open [http://localhost:8501](http://localhost:8501) in your browser.
-
----
-
-## 📁 Project Structure
-
-```
-benchmarks/
-├── config/           # Settings, logging, environment config
-├── db/               # SQLAlchemy models, session management
-├── collectors/       # Data collection pipeline (one per source)
-├── processing/       # Cleaner, normalizer, pillar mapper, trends
-├── ai/               # Gemini-powered summarizer & gap analyzer
-├── scheduler/        # APScheduler job orchestration
-├── dashboard/        # Streamlit UI (5 pages + components)
-├── scripts/          # CLI scripts (init, pipeline, scheduler)
-├── data/seed/        # Curated CSV seed data
-└── tests/            # Pytest test suite
-```
-
----
-
-## 🗄️ Database Schema
-
-| Table | Purpose |
-|:---|:---|
-| `data_sources` | Registry of collection sources with health tracking |
-| `raw_benchmarks` | Immutable raw data as collected (JSON blobs) |
-| `benchmarks` | Cleaned, deduplicated canonical records |
-| `benchmark_scores` | Normalized 0–100 pillar scores |
-| `benchmark_history` | Append-only time-series snapshots |
-| `ai_insights` | Cached AI-generated summaries (24h TTL) |
-
----
-
-## 📊 Dashboard Pages
-
-| Page | Description |
-|:---|:---|
-| **🏠 Home** | Overview metrics, department coverage, quick actions |
-| **🔍 Search** | Full-text KPI search with multi-filter + CSV export |
-| **📊 Trends** | Time-series charts, YoY bars, multi-KPI comparison |
-| **🏢 Compare** | Radar chart overlays, side-by-side pillar analysis |
-| **🤖 AI Insights** | AI summaries + interactive gap analysis |
-| **⚙️ Data Sources** | Source health, manual refresh, database info |
-
----
-
-## 🔄 Automated Refresh
-
-Start the scheduler daemon:
-
-```bash
-python scripts/run_scheduler.py
-```
-
-Default schedule:
-- **Daily** (2:00 AM) — GitHub stats, seed data
-- **Weekly** (Sunday 3:00 AM) — World Bank, OECD, Stack Overflow
-
-Configure in `.env`:
-```
+# Scheduler Settings
+SCHEDULER_ENABLED=true
 DAILY_REFRESH_HOUR=2
 WEEKLY_REFRESH_DAY=sun
 WEEKLY_REFRESH_HOUR=3
 ```
 
----
+### 3. Initialize Collections & Seed Data
 
-## 🧪 Testing
+Ensure MongoDB is running (e.g. `brew services start mongodb-community@7.0` on Mac) and execute:
 
 ```bash
-pytest tests/ -v
+# Create indexes, load curated csv data, and test db connection
+python scripts/init_db.py --seed
+```
+
+### 4. Run Data Collection Pipeline
+
+```bash
+# Collect from World Bank, OECD, GitHub, and Stack Overflow, clean, score, and snapshot
+python scripts/run_pipeline.py
+```
+
+### 5. Launch Streamlit Dashboard
+
+```bash
+streamlit run dashboard/app.py
+```
+
+Open your browser at **[http://localhost:8501](http://localhost:8501)**.
+
+---
+
+## 📁 Project Directory Structure
+
+```
+benchmarks/
+├── config/           # App configuration settings and logger setup
+├── db/               # MongoDB driver layer (mongodb.py connection)
+├── collectors/       # REST API Collectors (Base, GitHub, SO, World Bank, OECD)
+├── processing/       # Data processing (Cleaner, Normalizer, Trend Analyzer)
+├── ai/               # Custom local Insight Engine and local Ollama client
+├── scheduler/        # APScheduler orchestration on top of MongoDB jobs
+├── dashboard/        # Streamlit pages (Search, Trends, Compare, Insights, Sources)
+├── scripts/          # Ingestion runner scripts (init, run pipeline, run scheduler)
+├── data/seed/        # Curated CSV initial benchmarks
+└── tests/            # Database mock pipeline and parsing tests
 ```
 
 ---
 
-## 🛠️ Tech Stack
+## 🗄️ Database Collections Schema
 
-| Layer | Technology |
-|:---|:---|
-| Database | SQLAlchemy + SQLite (WAL mode) |
-| Data | pandas, numpy |
-| Collection | requests, wbgapi, tenacity |
-| Scheduling | APScheduler |
-| Dashboard | Streamlit + Plotly |
-| AI | Google Gemini (google-generativeai) |
-| Testing | pytest |
+| Collection | Description | Key Indexes |
+|:---|:---|:---|
+| `data_sources` | Tracks status, active status, schedules, and last execution results | `name` (unique) |
+| `raw_benchmarks` | Stores immutable raw source JSON documents | `source_id`, `collection_key` |
+| `benchmarks` | Stores standardized, cleaned records with nested `scores` | Compound index (`kpi_name` + `department` + `industry` + `company_size` + `region` + `year`), text search on `kpi_name` |
+| `kpi_definitions` | Stores descriptions and optimization bounds for indicators | `kpi_name` (unique) |
+| `historical_data` | Stores quarterly/yearly rolling stats snapshots | `kpi_name` + `year` |
 
 ---
 
-## 🔮 Future Improvements
+## 📊 Analytics Calculations
 
-- **PostgreSQL migration** — Change one line in `.env`
-- **Docker Compose** — Containerized deployment
-- **CSV Upload UI** — Import internal benchmark data
-- **Slack/Email Alerts** — Notifications on significant changes
-- **RBAC** — Role-based access control
-- **PDF/Excel Export** — Report generation
-- **RAG Pipeline** — Semantic search over benchmark descriptions
-- **FastAPI Layer** — REST API for programmatic access
+* **0–100 Normalization**: Min-max scoring scales raw metrics between `0` and `100` dynamically, matching directionality requirements (`is_higher_better` flag).
+* **Z-Score Anomaly**: Tags benchmarks with a Z-score greater than `2.0` or less than `-2.0` compared to their category's rolling mean as anomaly entries.
+* **IQR Anomaly**: Matches data points that fall below $Q1 - 1.5 \times IQR$ or exceed $Q3 + 1.5 \times IQR$ to flag system outliers.
+* **Rolling Percentile**: Computes the percentile position of any KPI value compared to historical records of the same department and company size bracket.
 
 ---
 
-## 📄 License
+## 🧪 Testing
 
-Internal use only. Not for distribution.
-# benchmark
+Confirm everything works using `pytest` (backed by `mongomock` in-memory database mocks):
+
+```bash
+pytest tests/ -v
+```
